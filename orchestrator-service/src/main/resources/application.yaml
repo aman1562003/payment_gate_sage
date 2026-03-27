@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: orchestrator-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+        reconnect.backoff.ms: 1000
+        reconnect.backoff.max.ms: 10000
+    consumer:
+      auto-offset-reset: latest
+      group-id: orchestrator-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+  
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.example.orchestrator_service.kafka.TransferReply
+    listener:
+      missing-topics-fatal: false 
+
+server:
+  port: 8080
+  compression:
+    enabled: false
+  http2:
+    enabled: false
+  servlet:
+    session:
+      cookie:
+        http-only: true
+
+account-service:
+  base-url: http://account-service:8081
+
+risk-service:
+  base-url: http://risk-service:8082
+
+payment-service:
+  base-url: http://payment-service:8083
+
+ledger-service:
+  base-url: http://ledger-service:8084
+
+user-service:
+  base-url: http://user-service:8085
+
